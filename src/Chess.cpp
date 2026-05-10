@@ -1,8 +1,9 @@
 #include "Chess.h"
+
 #include <iostream>
 
 #if defined(_WIN32)
-  #include <Windows.h>
+#include <Windows.h>
 #endif
 
 // ---------------------------------------------------------------------------
@@ -11,14 +12,14 @@
 void Chess::clear() const
 {
 #if defined(_WIN32)
-    COORD topLeft = { 0, 0 };
+    COORD topLeft = {0, 0};
     HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
     CONSOLE_SCREEN_BUFFER_INFO screen;
     DWORD written;
     GetConsoleScreenBufferInfo(console, &screen);
     FillConsoleOutputCharacterA(console, ' ', screen.dwSize.X * screen.dwSize.Y, topLeft, &written);
     FillConsoleOutputAttribute(console, FOREGROUND_GREEN | FOREGROUND_RED | FOREGROUND_BLUE,
-        screen.dwSize.X * screen.dwSize.Y, topLeft, &written);
+                               screen.dwSize.X * screen.dwSize.Y, topLeft, &written);
     SetConsoleCursorPosition(console, topLeft);
 #else
     std::cout << "\033[2J\033[3J\033[H";
@@ -47,18 +48,22 @@ void Chess::setFrames()
 
     // Outer border
     m_board[0][0] = m_board[0][20] = m_board[20][0] = m_board[20][20] = '+';
-    for (int i = 1; i < 20; ++i) {
-        m_board[0][i]  = '-';
+    for (int i = 1; i < 20; ++i)
+    {
+        m_board[0][i] = '-';
         m_board[20][i] = '-';
-        m_board[i][0]  = '|';
+        m_board[i][0] = '|';
         m_board[i][20] = '|';
     }
 
     // Inner board corners and junctions
     m_board[2][2] = m_board[2][18] = m_board[18][2] = m_board[18][18] = '+';
-    for (int i = 4; i < 17; i += 2) {
-        m_board[2][i]  = '+'; m_board[18][i] = '+';
-        m_board[i][2]  = '+'; m_board[i][18] = '+';
+    for (int i = 4; i < 17; i += 2)
+    {
+        m_board[2][i] = '+';
+        m_board[18][i] = '+';
+        m_board[i][2] = '+';
+        m_board[i][18] = '+';
     }
 
     // Horizontal and vertical lines inside the board
@@ -95,8 +100,10 @@ void Chess::setPieces()
 
 void Chess::show() const
 {
-    for (int row = 0; row < BOARD_DISPLAY_SIZE; ++row) {
-        for (int col = 0; col < BOARD_DISPLAY_SIZE; ++col) {
+    for (int row = 0; row < BOARD_DISPLAY_SIZE; ++row)
+    {
+        for (int col = 0; col < BOARD_DISPLAY_SIZE; ++col)
+        {
             std::cout << m_board[row][col];
         }
         std::cout << '\n';
@@ -132,9 +139,11 @@ bool Chess::isValid() const
     if (m_input.size() < 4)
         return false;
 
-    bool srcCol = (('A' <= m_input[0] && m_input[0] <= 'H') || ('a' <= m_input[0] && m_input[0] <= 'h'));
+    bool srcCol =
+        (('A' <= m_input[0] && m_input[0] <= 'H') || ('a' <= m_input[0] && m_input[0] <= 'h'));
     bool srcRow = ('1' <= m_input[1] && m_input[1] <= '8');
-    bool dstCol = (('A' <= m_input[2] && m_input[2] <= 'H') || ('a' <= m_input[2] && m_input[2] <= 'h'));
+    bool dstCol =
+        (('A' <= m_input[2] && m_input[2] <= 'H') || ('a' <= m_input[2] && m_input[2] <= 'h'));
     bool dstRow = ('1' <= m_input[3] && m_input[3] <= '8');
 
     return srcRow && srcCol && dstRow && dstCol;
@@ -142,8 +151,7 @@ bool Chess::isValid() const
 
 bool Chess::isExit() const
 {
-    return (m_input == "exit" || m_input == "quit" ||
-            m_input == "EXIT" || m_input == "QUIT");
+    return (m_input == "exit" || m_input == "quit" || m_input == "EXIT" || m_input == "QUIT");
 }
 
 // ---------------------------------------------------------------------------
@@ -169,22 +177,33 @@ void Chess::execute()
 void Chess::doTurn()
 {
     m_errorMsg = "\n";
-    switch (m_codeResponse) {
-    case MoveResult::NO_PIECE_AT_SOURCE:   m_msg = "There is no piece at the source.\n";                  break;
-    case MoveResult::OPPONENT_PIECE:       m_msg = "The piece at the source belongs to your opponent.\n"; break;
-    case MoveResult::OWN_PIECE_AT_DEST:    m_msg = "One of your own pieces is at the destination.\n";     break;
-    case MoveResult::ILLEGAL_MOVE:         m_msg = "Illegal movement for that piece.\n";                  break;
-    case MoveResult::LEAVES_KING_IN_CHECK: m_msg = "This move would put your own king in check.\n";       break;
-    case MoveResult::LEGAL_MOVE_CHECK:
-        execute();
-        m_turn = !m_turn;
-        m_msg = "Legal move — check!\n";
-        break;
-    case MoveResult::LEGAL_MOVE:
-        execute();
-        m_turn = !m_turn;
-        m_msg = "Legal move.\n";
-        break;
+    switch (m_codeResponse)
+    {
+        case MoveResult::NO_PIECE_AT_SOURCE:
+            m_msg = "There is no piece at the source.\n";
+            break;
+        case MoveResult::OPPONENT_PIECE:
+            m_msg = "The piece at the source belongs to your opponent.\n";
+            break;
+        case MoveResult::OWN_PIECE_AT_DEST:
+            m_msg = "One of your own pieces is at the destination.\n";
+            break;
+        case MoveResult::ILLEGAL_MOVE:
+            m_msg = "Illegal movement for that piece.\n";
+            break;
+        case MoveResult::LEAVES_KING_IN_CHECK:
+            m_msg = "This move would put your own king in check.\n";
+            break;
+        case MoveResult::LEGAL_MOVE_CHECK:
+            execute();
+            m_turn = !m_turn;
+            m_msg = "Legal move — check!\n";
+            break;
+        case MoveResult::LEGAL_MOVE:
+            execute();
+            m_turn = !m_turn;
+            m_msg = "Legal move.\n";
+            break;
     }
 }
 
@@ -218,21 +237,26 @@ std::string Chess::getInput()
     showAskInput();
 
     std::cin >> m_input;
-    if (isExit()) return "exit";
+    if (isExit())
+        return "exit";
 
-    while (!isValid() || isSame()) {
+    while (!isValid() || isSame())
+    {
         m_errorMsg = (!isValid())
-            ? "Invalid input — please enter two valid squares (e.g. A2B4 or a2b4).\n"
-            : "Source and destination are the same square.\n";
+                         ? "Invalid input — please enter two valid squares (e.g. A2B4 or a2b4).\n"
+                         : "Source and destination are the same square.\n";
         displayBoard();
         showAskInput();
         std::cin >> m_input;
-        if (isExit()) return "exit";
+        if (isExit())
+            return "exit";
     }
 
     // Normalise to lowercase column letter
-    if ('A' <= m_input[0] && m_input[0] <= 'H') m_input[0] = m_input[0] - 'A' + 'a';
-    if ('A' <= m_input[2] && m_input[2] <= 'H') m_input[2] = m_input[2] - 'A' + 'a';
+    if ('A' <= m_input[0] && m_input[0] <= 'H')
+        m_input[0] = m_input[0] - 'A' + 'a';
+    if ('A' <= m_input[2] && m_input[2] <= 'H')
+        m_input[2] = m_input[2] - 'A' + 'a';
 
     return m_input;
 }

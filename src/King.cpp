@@ -4,6 +4,7 @@
 
 int King::isValidMove(Location dest, const Board& board) const
 {
+    (void)board;  // suppress unused parameter warning
     // illeagal -move to the same square
     if (dest._row == _loc._row && dest._col == _loc._col)
     {

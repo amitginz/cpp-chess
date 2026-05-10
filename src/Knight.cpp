@@ -3,6 +3,7 @@
 #include "Board.h"
 int Knight::isValidMove(Location dest, const Board& board) const
 {
+    (void)board;  // suppress unused parameter warning
     int rowDiff = std::abs(dest._row - _loc._row);
     int colDiff = std::abs(dest._col - _loc._col);
 

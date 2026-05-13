@@ -3,8 +3,8 @@
 // DO NOT MODIFY THIS FILE (except lines marked below).
 // Your chess logic goes in separate files (Board.h/.cpp, Piece.h/.cpp, etc.)
 // -----------------------------------------------------------------------
+#include "Board.h"
 #include "Chess.h"
-
 int main()
 {
     // You may change this string to test specific board positions.
@@ -29,17 +29,43 @@ int main()
      *   MoveResult::LEGAL_MOVE           – legal move (normal)
      *   MoveResult::LEGAL_MOVE_CHECK     – legal move that puts the opponent in check
      */
-
+    // board for my game
+    Board myBoard(board);
     std::string move = chess.getInput();
 
     while (move != "exit")
     {
-        // ---------------------------------------------------------------
-        // PUT YOUR CODE HERE (replace the placeholder below):
-        // Call your chess engine to validate `move` and set codeResponse.
-        // ---------------------------------------------------------------
-        MoveResult codeResponse = MoveResult::LEGAL_MOVE;
-        // ---------------------------------------------------------------
+        int res = myBoard.makeMove(move);
+        MoveResult codeResponse;
+
+        // manual switch from my code to the graphic engine
+        switch (res)
+        {
+            case 0:
+                codeResponse = MoveResult::LEGAL_MOVE;
+                break;
+            case 1:
+                codeResponse = MoveResult::LEGAL_MOVE_CHECK;
+                break;
+            case 2:
+                codeResponse = MoveResult::NO_PIECE_AT_SOURCE;
+                break;
+            case 3:
+                codeResponse = MoveResult::OPPONENT_PIECE;
+                break;
+            case 4:
+                codeResponse = MoveResult::OWN_PIECE_AT_DEST;
+                break;
+            case 6:
+                codeResponse = MoveResult::ILLEGAL_MOVE;
+                break;
+            case 8:
+                codeResponse = MoveResult::LEAVES_KING_IN_CHECK;
+                break;
+            default:
+                codeResponse = MoveResult::ILLEGAL_MOVE;
+                break;
+        }
 
         chess.setCodeResponse(codeResponse);
         move = chess.getInput();

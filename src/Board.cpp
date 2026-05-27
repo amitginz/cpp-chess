@@ -203,3 +203,55 @@ bool Board::isSquareThreatened(Location loc, bool colorOfKing) const
     }
     return false;
 }
+
+Board::Board(const Board& other)
+{
+    // 1. העתקת שדות פשוטים
+    this->_isWhiteTurn = other._isWhiteTurn;
+
+    // 2. העתקה עמוקה של הכלים
+    for (int row = 0; row < 8; ++row)
+    {
+        for (int col = 0; col < 8; ++col)
+        {
+            Piece* originalPiece = other._board[row][col].get();  // או getPieceAt
+
+            if (originalPiece == nullptr)
+            {
+                this->_board[row][col] = nullptr;
+            }
+            else
+            {
+                bool color = originalPiece->getColor();
+                Location loc = {col, row};
+                char type = originalPiece->getType();
+
+                // בודקים איזה סוג כלי זה ומייצרים עותק חדש שלו בזיכרון
+                if (type == 'P' || type == 'p')
+                {
+                    this->_board[row][col] = std::make_unique<Pawn>(color, loc);
+                }
+                else if (type == 'N' || type == 'n')
+                {
+                    this->_board[row][col] = std::make_unique<Knight>(color, loc);
+                }
+                else if (type == 'K' || type == 'k')
+                {
+                    this->_board[row][col] = std::make_unique<King>(color, loc);
+                }
+                else if (type == 'Q' || type == 'q')
+                {
+                    this->_board[row][col] = std::make_unique<Queen>(color, loc);
+                }
+                else if (type == 'B' || type == 'b')
+                {
+                    this->_board[row][col] = std::make_unique<Bishop>(color, loc);
+                }
+                else if (type == 'R' || type == 'r')
+                {
+                    this->_board[row][col] = std::make_unique<Rook>(color, loc);
+                }
+            }
+        }
+    }
+}

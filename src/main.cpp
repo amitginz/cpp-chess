@@ -3,8 +3,12 @@
 // DO NOT MODIFY THIS FILE (except lines marked below).
 // Your chess logic goes in separate files (Board.h/.cpp, Piece.h/.cpp, etc.)
 // -----------------------------------------------------------------------
+#include <ios>     // מומלץ גם בשביל std::streamsize
+#include <limits>  // 👈 הוסף את השורה הזו כדי לפתור את השגיאה
+
 #include "Board.h"
 #include "Chess.h"
+#include "MoveAdvisor.h"
 int main()
 {
     // You may change this string to test specific board positions.
@@ -29,12 +33,17 @@ int main()
      *   MoveResult::LEGAL_MOVE           – legal move (normal)
      *   MoveResult::LEGAL_MOVE_CHECK     – legal move that puts the opponent in check
      */
-    // board for my game
+
+    // (מחוץ ללולאה) יצירת היועץ והגדרת עומק קטן (למשל 2) כדי שהחישוב יהיה מהיר מאוד
+    MoveAdvisor advisor;
+    int depth = 2;
+
     Board myBoard(board);
     std::string move = chess.getInput();
 
     while (move != "exit")
     {
+        // קריאה רגילה לפונקציה המצוינת שלך
         int res = myBoard.makeMove(move);
         MoveResult codeResponse;
 
@@ -67,7 +76,28 @@ int main()
                 break;
         }
 
+        // this command clean the terminal and repaint the board
         chess.setCodeResponse(codeResponse);
+
+        // return the advisor only if we make leagal moves
+        if (res == 0 || res == 1)
+        {
+            std::cout << "\n=====================================" << std::endl;
+            advisor.recommendMoves(myBoard, depth);
+            std::cout << "=====================================\n" << std::endl;
+
+            // wait to press enter and show the print of my recommend moves
+            // make the terminal to wait for press enter
+            std::cout << "Press ENTER to continue to the next turn...";
+            // clear input errors
+            std::cin.clear();
+            // clean the buffer
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            // wait for enter press from the user
+            std::cin.get();
+        }
+
+        // program would be stable -will wait to enter from the user
         move = chess.getInput();
     }
 

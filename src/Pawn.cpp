@@ -1,6 +1,7 @@
 #include "Pawn.h"
 
 #include "Board.h"
+#include "Piece.h"
 
 int Pawn::isValidMove(Location dest, const Board& board) const
 {
@@ -11,11 +12,11 @@ int Pawn::isValidMove(Location dest, const Board& board) const
     //
     int direction = _color ? 1 : -1;
     int startRow = _color ? 1 : 6;  // start row by color
-
+    Piece* target = board.getPieceAt(dest);
     // move forward
     if (colDiff == 0 && rowDiff == direction)
     {
-        if (board.getPieceAt(dest) == nullptr)
+        if (target == nullptr)
         {
             return 0;  // leagal-move to empty squre
         }
@@ -26,7 +27,7 @@ int Pawn::isValidMove(Location dest, const Board& board) const
     if (colDiff == 0 && rowDiff == 2 * direction && _loc._row == startRow)
     {
         Location middleStep = {_loc._col, _loc._row + direction};
-        if (board.getPieceAt(dest) == nullptr && board.getPieceAt(middleStep) == nullptr)
+        if (target == nullptr && board.getPieceAt(middleStep) == nullptr)
         {
             return 0;  // legal -two moves is ok
         }
@@ -36,10 +37,9 @@ int Pawn::isValidMove(Location dest, const Board& board) const
     // eat in diagonal
     if (colDiff == 1 && rowDiff == direction)
     {
-        if (board.getPieceAt(dest) != nullptr)
+        if (target != nullptr && target->getColor() != this->_color)
         {
-            // board allready empty -our apponent made it clear
-            return 0;  //
+            return 0;  // leagal-move to empty squre
         }
         return 6;  // pawn can't move diagonal to empty squre
     }

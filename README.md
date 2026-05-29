@@ -48,9 +48,53 @@ from moving into a threatened square.
 ```bash
 cmake -S . -B build
 cmake --build build
-./build/chess
+./build/Chess          # default depth = 2
+./build/Chess 3        # depth = 3 (slower, stronger)
 ```
 
 Enter moves in format `e2e4` (source square + destination square).
 White plays first (capital letters), black second (small letters).
 Type `exit` to quit.
+
+---
+
+## MoveAdvisor — Minimax Algorithm
+
+### What it does
+
+Before every turn, `MoveAdvisor::recommendMoves` prints the 3 best moves for the current player using the **Minimax** algorithm.
+
+### Algorithm
+
+Minimax models two rational players: the **Maximizer** (current player, wants the highest score) and the **Minimizer** (opponent, wants the lowest score for us).
+
+1. For each legal move of the current player (depth 0), simulate the resulting board.
+2. Recursively let the opponent pick their best response (depth 1 = Minimizer).
+3. Then recursively let us pick our best counter-response (depth 2 = Maximizer).
+4. The score bubbles back up: the maximizer keeps the highest child score, the minimizer keeps the lowest.
+5. The top 3 moves by final score are stored in a `MyPriorityQueue<ChessMove, MyChessComparator>` and printed via `operator<<`.
+
+**Board evaluation** (`evaluateBoard`) at the leaf nodes:
+- Each piece has a material value (Pawn=10, Knight/Bishop=30, Rook=50, Queen=90, King=900).
+- Our pieces add to the score; opponent pieces subtract.
+- If one of our pieces is threatened by an enemy piece, half its value is deducted (danger penalty).
+
+**Depth** is configurable via command-line argument (default = 2):
+- `depth=0` — immediate evaluation only (no lookahead)
+- `depth=1` — our move + opponent's best reply
+- `depth=2` — our move + opponent's reply + our best counter
+
+### Complexity
+
+Let **b** = branching factor (legal moves per position, ~20–30 in chess) and **d** = depth.
+
+| Component | Cost |
+|---|---|
+| Minimax nodes visited | O(b^d) |
+| Board evaluation per node | O(64) |
+| **Total** | **O(64 · b^d)** |
+
+At the default depth of 2 and b ≈ 30: roughly **57,600** evaluations per turn.
+At depth 3: ~1,728,000 — noticeably slower.
+
+Space complexity: O(d) stack frames (no extra board storage beyond the recursion depth).

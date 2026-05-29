@@ -6,7 +6,7 @@
 #include "Board.h"
 #include "Piece.h"
 
-std::string MoveAdvisor::locationToString(Location loc)
+std::string MoveAdvisor::locationToString(Location loc)  // static
 {
     char col = 'a' + loc._col;  // 0 -> 'a', 1 -> 'b', ...
     char row = '1' + loc._row;  // 0 -> '1', 1 -> '2', ..., 7 -> '8'
@@ -64,27 +64,42 @@ void MoveAdvisor::recommendMoves(const Board& board, int depth)
             }
         }
     }
-    // print three best play to do(By the priority queue)
-    std::cout << "Top moves:" << std::endl;
-    for (int i = 1; i <= 3 && !_pqueue.empty(); ++i)
+    // store top 3 moves — operator<< will print them
+    _topMoves.clear();
+    for (int i = 0; i < 3 && !_pqueue.empty(); ++i)
     {
-        ChessMove bestMove = _pqueue.top();
+        _topMoves.push_back(_pqueue.top());
         _pqueue.poll();
-
-        std::string bestSrcStr = locationToString(bestMove.src);
-        std::string bestDestStr = locationToString(bestMove.dest);
-        // print in the right format
-        std::cout << i << ". " << bestSrcStr << bestDestStr << " (score: " << bestMove.score << ")"
-                  << std::endl;
     }
 }
-// a help function to evulate the board in his state right now
+
+std::ostream& operator<<(std::ostream& os, const MoveAdvisor& advisor)
+{
+    os << "Top moves:" << std::endl;
+    for (int i = 0; i < (int)advisor._topMoves.size(); ++i)
+    {
+        const ChessMove& move = advisor._topMoves[i];
+        os << (i + 1) << ". "
+           << MoveAdvisor::locationToString(move.src)
+           << MoveAdvisor::locationToString(move.dest)
+           << " (score: " << move.score << ")" << std::endl;
+    }
+    return os;
+}
+int MoveAdvisor::getPieceValue(const Piece* piece)
+{
+    char t = std::tolower(piece->getType());
+    if (t == 'p') return 10;
+    if (t == 'n' || t == 'b') return 30;
+    if (t == 'r') return 50;
+    if (t == 'q') return 90;
+    if (t == 'k') return 900;
+    return 0;
+}
+
 int MoveAdvisor::evaluateBoard(const Board& board)
 {
     int score = 0;
-
-    // find who is the lead player that start the turn
-    // if game is based on that color is posotive,keep the same color
     bool myColor = this->_originalPlayerColor;
 
     for (int row = 0; row < 8; ++row)
@@ -93,58 +108,40 @@ int MoveAdvisor::evaluateBoard(const Board& board)
         {
             Location loc = {col, row};
             Piece* piece = board.getPieceAt(loc);
-            // is square is free there is no what to calculate
-            if (piece == nullptr)
-            {
-                continue;
-            }
+            if (piece == nullptr) continue;
 
-            // deteminate value of the tool
-            int pieceValue = 0;
-            char type = piece->getType();
+            int pieceValue = getPieceValue(piece);
 
-            // make bigletter to lower letter
-            char lowerType = std::tolower(type);
-            // value of each piece in chees game
-            if (lowerType == 'p')
-            {
-                pieceValue = 10;
-            }
-
-            else if (lowerType == 'n' || lowerType == 'b')
-            {
-                pieceValue = 30;
-            }
-
-            else if (lowerType == 'r')
-            {
-                pieceValue = 50;
-            }
-
-            else if (lowerType == 'q')
-            {
-                pieceValue = 90;
-            }
-
-            else if (lowerType == 'k')
-            {
-                pieceValue = 900;
-            }
-
-            // add or subtract according to the color of the piece
             if (piece->getColor() == myColor)
             {
-                score += pieceValue;  // my piece ->add to value
-                // if my piece is threatened by the rival
-                // check if attcking piece isn't my color
+                score += pieceValue;
+
+                // danger: our piece is threatened by any enemy piece
                 if (board.isSquareThreatened(loc, !myColor))
                 {
-                    score -= (pieceValue / 2);  // decrease half of piece value cause he in denger
+                    score -= (pieceValue / 2);
+                }
+
+                // bonus: our piece threatens a stronger enemy piece
+                for (int eRow = 0; eRow < 8; ++eRow)
+                {
+                    for (int eCol = 0; eCol < 8; ++eCol)
+                    {
+                        Location enemyLoc = {eCol, eRow};
+                        Piece* enemy = board.getPieceAt(enemyLoc);
+                        if (enemy == nullptr || enemy->getColor() == myColor) continue;
+
+                        int enemyValue = getPieceValue(enemy);
+                        if (enemyValue > pieceValue && piece->isValidMove(enemyLoc, board) == 0)
+                        {
+                            score += enemyValue / 4;  // bonus for threatening a stronger piece
+                        }
+                    }
                 }
             }
             else
             {
-                score -= pieceValue;  // piece of rival -subtract the score
+                score -= pieceValue;  // enemy piece subtracts from our score
             }
         }
     }

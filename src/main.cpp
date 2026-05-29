@@ -3,13 +3,14 @@
 // DO NOT MODIFY THIS FILE (except lines marked below).
 // Your chess logic goes in separate files (Board.h/.cpp, Piece.h/.cpp, etc.)
 // -----------------------------------------------------------------------
-#include <ios>     // מומלץ גם בשביל std::streamsize
-#include <limits>  // 👈 הוסף את השורה הזו כדי לפתור את השגיאה
+#include <cstdlib>
+#include <ios>
+#include <limits>
 
 #include "Board.h"
 #include "Chess.h"
 #include "MoveAdvisor.h"
-int main()
+int main(int argc, char* argv[])
 {
     // You may change this string to test specific board positions.
     // Each character represents one square, left-to-right, top-to-bottom.
@@ -34,9 +35,8 @@ int main()
      *   MoveResult::LEGAL_MOVE_CHECK     – legal move that puts the opponent in check
      */
 
-    // (מחוץ ללולאה) יצירת היועץ והגדרת עומק קטן (למשל 2) כדי שהחישוב יהיה מהיר מאוד
     MoveAdvisor advisor;
-    int depth = 2;
+    int depth = (argc > 1) ? std::atoi(argv[1]) : 2;
 
     Board myBoard(board);
     std::string move = chess.getInput();
@@ -84,6 +84,7 @@ int main()
         {
             std::cout << "\n=====================================" << std::endl;
             advisor.recommendMoves(myBoard, depth);
+            std::cout << advisor;
             std::cout << "=====================================\n" << std::endl;
 
             // wait to press enter and show the print of my recommend moves

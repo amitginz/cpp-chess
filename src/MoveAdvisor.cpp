@@ -1,5 +1,6 @@
 #include "MoveAdvisor.h"
 
+#include <climits>
 #include <iostream>
 #include <string>
 
@@ -51,13 +52,17 @@ void MoveAdvisor::recommendMoves(const Board& board, int depth)
                             // convert from location to a string for makeMove function
                             std::string srcStr = locationToString(src);
                             std::string destStr = locationToString(dest);
-                            simulateBoard.makeMove(srcStr + destStr);
+                            int makeResult = simulateBoard.makeMove(srcStr + destStr);
+                            // skip moves rejected by makeMove (e.g. self-check)
+                            if (makeResult != 0 && makeResult != 1) continue;
                             // CALL minmax recursive function to get score for that play
-                            int moveScore = this->minimax(simulateBoard, depth - 1, false);
+                            int moveScore = this->minimax(simulateBoard, depth, false);
 
                             ChessMove move = {src, dest, moveScore};
-                            // save the play in the priority queue
+                            // keep only the 3 best moves in the queue at all times
                             _pqueue.push(move);
+                            if (_pqueue.size() > 3)
+                                _pqueue.pollWorst();
                         }
                     }
                 }
@@ -194,7 +199,9 @@ int MoveAdvisor::minimax(const Board& board, int depth, bool isMaximizingPlayer)
                                 moveStr += (char)('1' + src._row);
                                 moveStr += (char)('a' + dest._col);
                                 moveStr += (char)('1' + dest._row);
-                                simulatedBoard.makeMove(moveStr);
+                                int makeResult = simulatedBoard.makeMove(moveStr);
+                                // skip moves rejected by makeMove (e.g. self-check)
+                                if (makeResult != 0 && makeResult != 1) continue;
 
                                 // recursive call -going one depth down (depth-1)
                                 // if the player doesn't max ->flase ,give turn to the enemy
@@ -243,7 +250,9 @@ int MoveAdvisor::minimax(const Board& board, int depth, bool isMaximizingPlayer)
                                 moveStr += (char)('1' + src._row);
                                 moveStr += (char)('a' + dest._col);
                                 moveStr += (char)('1' + dest._row);
-                                simulatedBoard.makeMove(moveStr);
+                                int makeResult = simulatedBoard.makeMove(moveStr);
+                                // skip moves rejected by makeMove (e.g. self-check)
+                                if (makeResult != 0 && makeResult != 1) continue;
 
                                 // recursive call (depth-1) -going one depth down
 

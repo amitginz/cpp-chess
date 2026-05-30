@@ -15,10 +15,14 @@ public:
     void push(const T& val);
     // poll item in o(1) time complexity
     void poll();
+    // remove the worst (lowest-priority) item in O(1)
+    void pollWorst();
     // return first item in queue
     const T& top() const;
     // check if queue is empty
     bool empty() const;
+    // return number of items in queue
+    size_t size() const;
 };
 
 template <typename T, typename Comp>
@@ -63,5 +67,18 @@ template <typename T, typename Comp>
 bool MyPriorityQueue<T, Comp>::empty() const
 {
     return _data.empty();  // use empty method to check if queue is empty
+}
+
+template <typename T, typename Comp>
+void MyPriorityQueue<T, Comp>::pollWorst()
+{
+    if (_data.empty()) return;
+    _data.pop_back();  // worst item is always at the back (list is sorted best-first)
+}
+
+template <typename T, typename Comp>
+size_t MyPriorityQueue<T, Comp>::size() const
+{
+    return _data.size();
 }
 #endif

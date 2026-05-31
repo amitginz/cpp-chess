@@ -15,6 +15,8 @@ private:
 public:
     // reset board by string
     Board(std::string boardConfig);
+    // copy constructor
+    Board(const Board& other);
 
     // get string of moving  and return result code
     int makeMove(std::string moveStr);
@@ -24,6 +26,11 @@ public:
     Piece* getPieceAt(Location loc) const;
 
     Location findKing(bool color) const;
+
+    bool isWhiteTurn() const
+    {
+        return _isWhiteTurn;
+    }
 };
 
 #endif

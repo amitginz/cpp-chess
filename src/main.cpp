@@ -3,9 +3,14 @@
 // DO NOT MODIFY THIS FILE (except lines marked below).
 // Your chess logic goes in separate files (Board.h/.cpp, Piece.h/.cpp, etc.)
 // -----------------------------------------------------------------------
+#include <cstdlib>
+#include <ios>
+#include <limits>
+
 #include "Board.h"
 #include "Chess.h"
-int main()
+#include "MoveAdvisor.h"
+int main(int argc, char* argv[])
 {
     // You may change this string to test specific board positions.
     // Each character represents one square, left-to-right, top-to-bottom.
@@ -29,12 +34,16 @@ int main()
      *   MoveResult::LEGAL_MOVE           – legal move (normal)
      *   MoveResult::LEGAL_MOVE_CHECK     – legal move that puts the opponent in check
      */
-    // board for my game
+
+    MoveAdvisor advisor;
+    int depth = (argc > 1) ? std::atoi(argv[1]) : 2;
+
     Board myBoard(board);
     std::string move = chess.getInput();
 
     while (move != "exit")
     {
+        // קריאה רגילה לפונקציה המצוינת שלך
         int res = myBoard.makeMove(move);
         MoveResult codeResponse;
 
@@ -67,7 +76,29 @@ int main()
                 break;
         }
 
+        // this command clean the terminal and repaint the board
         chess.setCodeResponse(codeResponse);
+
+        // return the advisor only if we make leagal moves
+        if (res == 0 || res == 1)
+        {
+            std::cout << "\n=====================================" << std::endl;
+            advisor.recommendMoves(myBoard, depth);
+            std::cout << advisor;
+            std::cout << "=====================================\n" << std::endl;
+
+            // wait to press enter and show the print of my recommend moves
+            // make the terminal to wait for press enter
+            std::cout << "Press ENTER to continue to the next turn...";
+            // clear input errors
+            std::cin.clear();
+            // clean the buffer
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            // wait for enter press from the user
+            std::cin.get();
+        }
+
+        // program would be stable -will wait to enter from the user
         move = chess.getInput();
     }
 
